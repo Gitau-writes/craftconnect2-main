@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CraftConnect</title>
+    <link rel="stylesheet" href="css/style.css?v=1.5">
+    <link rel="stylesheet" href="css/dashboard.css?v=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="app">
+        <div id="landing" class="view landing">
+            <section class="hero">
+                <div class="hero-content">
+                    <h1>Empowering Rural Artisans</h1>
+                    <p class="subtitle">Showcase handmade crafts, reach new markets and grow sustainably with CraftConnect.</p>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary" onclick="showView('register')">Get Started</button>
+                        <button class="btn btn-secondary" onclick="showView('login')">Login</button>
+                    </div>
+                </div>
+                <div class="hero-illustration">
+                    <img src="images/placeholder.jpeg" alt="Handmade crafts illustration" />
+                </div>
+            </section>
+            <footer class="footer">
+                <div class="footer-inner">
+                    <div class="footer-left">
+                        <h3>CraftConnect</h3>
+                        <p>&copy; 2025 CraftConnect. All rights reserved.</p>
+                    </div>
+                    <div class="footer-links">
+                        <a href="#" onclick="showView('landing'); return false;">Home</a>
+                        <a href="#" onclick="showView('register'); return false;">Register</a>
+                        <a href="#" onclick="showView('login'); return false;">Login</a>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <noscript>Please enable JavaScript to use CraftConnect.</noscript>
+    <!-- JS Bundles -->
+    <script src="js/api.js?v=1.5" defer></script>
+    <script src="js/ui.js?v=1.5" defer></script>
+    <script src="js/auth.js?v=1.5" defer></script>
+    <script src="js/main.js?v=1.5" defer></script>
+    <noscript>Please enable JavaScript to use CraftConnect.</noscript>
+</body>
+</html>

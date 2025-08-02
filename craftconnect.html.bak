@@ -1,0 +1,245 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CraftConnect</title>
+    <link rel="stylesheet" href="css/style.css">
+                padding: 0 1rem;
+                overflow-x: auto;
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-row {
+                flex-direction: column;
+            }
+            
+            .search-input {
+                min-width: 100%;
+            }
+            
+            .modal-content {
+                margin: 10% auto;
+                width: 95%;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Landing Page -->
+    <div id="landing" class="landing">
+        <h1>Welcome to CraftConnect</h1>
+        <p>Empowering rural artisans to showcase their handmade crafts and connect directly with buyers.</p>
+        <a href="#" class="btn" onclick="showRegister()">Register</a>
+        <a href="#" class="btn" onclick="showLogin()">Login</a>
+    </div>
+
+    <!-- Register Page -->
+    <div id="register" class="form-container">
+        <h2>Register</h2>
+        <input type="text" id="regName" placeholder="Name" required>
+        <input type="email" id="regEmail" placeholder="Email" required>
+        <input type="password" id="regPassword" placeholder="Password" required>
+        <select id="regRole" required>
+            <option value="" disabled selected>Select Role</option>
+            <option value="artisan">Artisan</option>
+            <option value="buyer">Buyer</option>
+        </select>
+        <button type="button" class="btn" onclick="register()">Register</button>
+        <a href="#" onclick="showLogin(); return false;">Already have an account? Login</a>
+    </div>
+
+    <!-- Login Page -->
+    <div id="login" class="form-container">
+        <h2>Login</h2>
+        <input type="email" id="loginEmail" placeholder="Email" required>
+        <input type="password" id="loginPassword" placeholder="Password" required>
+        <button type="button" class="btn" onclick="login()">Login</button>
+        <a href="#" onclick="showRegister(); return false;">Need an account? Register</a>
+    </div>
+
+    <!-- Homepage -->
+    <div id="homepage" class="homepage">
+        <header class="header">
+            <h1>CraftConnect</h1>
+            <div class="header-actions">
+                <span id="welcomeMessage">Welcome</span>
+                <a href="#" class="btn btn-secondary" onclick="logout()">Logout</a>
+            </div>
+        </header>
+        
+        <nav class="nav-tabs" id="navTabs">
+            <!-- Navigation will be populated based on user role -->
+        </nav>
+        
+        <main class="main-content">
+            <div id="dashboard" class="dashboard">
+                <!-- Dashboard content will be populated based on user role -->
+            </div>
+        </main>
+    </div>
+    
+    <!-- Product Modal -->
+    <div id="productModal" class="modal" style="display: none;">
+        <div style="background-color: #fefefe; margin: 50px auto; padding: 30px; border-radius: 10px; width: 90%; max-width: 600px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); position: relative;">
+            <span onclick="closeModal('productModal')" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
+            <h2 id="productModalTitle" style="margin-top: 0; color: #4a3c31;">Add New Product</h2>
+            
+            <form id="productForm" onsubmit="return false;" style="margin-top: 20px;">
+                <div style="margin-bottom: 20px;">
+                    <label for="productName" style="display: block; margin-bottom: 8px; font-weight: bold; color: #4a3c31;">Product Name:</label>
+                    <input type="text" id="productName" name="productName" required placeholder="Enter product name" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 5px; font-size: 16px; box-sizing: border-box;">
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label for="productCategory" style="display: block; margin-bottom: 8px; font-weight: bold; color: #4a3c31;">Category:</label>
+                    <select id="productCategory" name="productCategory" required style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 5px; font-size: 16px; box-sizing: border-box;">
+                        <option value="">Select Category</option>
+                    </select>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label for="productDescription" style="display: block; margin-bottom: 8px; font-weight: bold; color: #4a3c31;">Description:</label>
+                    <textarea id="productDescription" name="productDescription" required placeholder="Describe your product in detail" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 5px; font-size: 16px; box-sizing: border-box; min-height: 100px; resize: vertical;"></textarea>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label for="productPrice" style="display: block; margin-bottom: 8px; font-weight: bold; color: #4a3c31;">Price (KES):</label>
+                    <input type="number" id="productPrice" name="productPrice" step="0.01" required placeholder="0.00" min="0" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 5px; font-size: 16px; box-sizing: border-box;">
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label for="productStock" style="display: block; margin-bottom: 8px; font-weight: bold; color: #4a3c31;">Stock Quantity:</label>
+                    <input type="number" id="productStock" name="productStock" required placeholder="Available quantity" min="0" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 5px; font-size: 16px; box-sizing: border-box;">
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label for="productImage" style="display: block; margin-bottom: 8px; font-weight: bold; color: #4a3c31;">Image URL:</label>
+                    <input type="url" id="productImage" name="productImage" placeholder="https://example.com/image.jpg" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 5px; font-size: 16px; box-sizing: border-box;">
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label for="productMaterials" style="display: block; margin-bottom: 8px; font-weight: bold; color: #4a3c31;">Materials Used:</label>
+                    <input type="text" id="productMaterials" name="productMaterials" placeholder="e.g., Clay, Wood, Cotton, etc." style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 5px; font-size: 16px; box-sizing: border-box;">
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label for="productDimensions" style="display: block; margin-bottom: 8px; font-weight: bold; color: #4a3c31;">Dimensions:</label>
+                    <input type="text" id="productDimensions" name="productDimensions" placeholder="e.g., 20cm x 15cm x 10cm" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 5px; font-size: 16px; box-sizing: border-box;">
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label for="productWeight" style="display: block; margin-bottom: 8px; font-weight: bold; color: #4a3c31;">Weight (kg):</label>
+                    <input type="number" id="productWeight" name="productWeight" step="0.01" placeholder="0.00" min="0" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 5px; font-size: 16px; box-sizing: border-box;">
+                </div>
+                
+                <div style="margin-bottom: 30px;">
+                    <label for="productCraftTime" style="display: block; margin-bottom: 8px; font-weight: bold; color: #4a3c31;">Crafting Time:</label>
+                    <input type="text" id="productCraftTime" name="productCraftTime" placeholder="e.g., 2 weeks, 3 days" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 5px; font-size: 16px; box-sizing: border-box;">
+                </div>
+            </form>
+            
+            <div style="display: flex; gap: 15px; justify-content: flex-end; margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+                <button type="button" onclick="addProduct()" style="background-color: #a68a64; color: white; padding: 12px 24px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">Save Product</button>
+                <button type="button" onclick="closeModal('productModal')" style="background-color: #8b6f47; color: white; padding: 12px 24px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Inquiry Modal -->
+    <div id="inquiryModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('inquiryModal')">&times;</span>
+            <h2>Send Inquiry</h2>
+            <div class="modal-form-body">
+                <form id="inquiryForm">
+                    <div class="form-group">
+                        <label for="inquirySubject">Subject:</label>
+                        <input type="text" id="inquirySubject" required placeholder="What would you like to know?">
+                    </div>
+                    <div class="form-group">
+                        <label for="inquiryMessage">Message:</label>
+                        <textarea id="inquiryMessage" required placeholder="Please provide details about your inquiry - quantities needed, customization requests, shipping preferences, etc."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="inquiryQuantity">Quantity Interested:</label>
+                        <input type="number" id="inquiryQuantity" placeholder="How many pieces?">
+                    </div>
+                    <div class="form-group">
+                        <label for="inquiryBudget">Budget Range (KES):</label>
+                        <input type="text" id="inquiryBudget" placeholder="e.g., 1000-5000">
+                    </div>
+                    <div class="form-group">
+                        <label for="inquiryTimeline">Required Timeline:</label>
+                        <input type="text" id="inquiryTimeline" placeholder="When do you need this?">
+                    </div>
+                    <div class="form-group">
+                        <label for="inquiryShipping">Shipping Location:</label>
+                        <input type="text" id="inquiryShipping" placeholder="City, Country">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-actions">
+                <button type="submit" form="inquiryForm" class="btn btn-primary" onclick="sendInquiry()">Send Inquiry</button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal('inquiryModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

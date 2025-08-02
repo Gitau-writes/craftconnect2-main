@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Product Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f0e1;
+        }
+        
+        .modal {
+            display: block;
+            position: relative;
+            background: none;
+            padding: 0;
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #4a3c31;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .btn {
+            background-color: #a68a64;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            background-color: #8b6f47;
+        }
+        
+        .btn-secondary {
+            background-color: #8b6f47;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1rem;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <h1>Product Form Test</h1>
+    <p>This is a test to verify the product form is working correctly.</p>
+    
+    <div class="modal">
+        <div class="modal-content">
+            <h2>Add New Product</h2>
+            <form id="productForm">
+                <div class="form-group">
+                    <label for="productName">Product Name:</label>
+                    <input type="text" id="productName" required placeholder="Enter product name">
+                </div>
+                <div class="form-group">
+                    <label for="productCategory">Category:</label>
+                    <select id="productCategory" required>
+                        <option value="">Select Category</option>
+                        <option value="1">Pottery</option>
+                        <option value="2">Textiles</option>
+                        <option value="3">Wood Crafts</option>
+                        <option value="4">Jewelry</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="productDescription">Description:</label>
+                    <textarea id="productDescription" required placeholder="Describe your product in detail"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="productPrice">Price (KES):</label>
+                    <input type="number" id="productPrice" step="0.01" required placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="productStock">Stock Quantity:</label>
+                    <input type="number" id="productStock" required placeholder="Available quantity">
+                </div>
+                <div class="form-group">
+                    <label for="productImage">Image URL:</label>
+                    <input type="url" id="productImage" placeholder="https://example.com/image.jpg">
+                </div>
+                <div class="form-group">
+                    <label for="productMaterials">Materials Used:</label>
+                    <input type="text" id="productMaterials" placeholder="e.g., Clay, Wood, Cotton, etc.">
+                </div>
+                <div class="form-group">
+                    <label for="productDimensions">Dimensions:</label>
+                    <input type="text" id="productDimensions" placeholder="e.g., 20cm x 15cm x 10cm">
+                </div>
+                <div class="form-group">
+                    <label for="productWeight">Weight (kg):</label>
+                    <input type="number" id="productWeight" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="productCraftTime">Crafting Time:</label>
+                    <input type="text" id="productCraftTime" placeholder="e.g., 2 weeks, 3 days">
+                </div>
+            </form>
+            <div class="modal-actions">
+                <button type="button" class="btn" onclick="testSubmit()">Test Submit</button>
+                <button type="button" class="btn btn-secondary" onclick="clearForm()">Clear Form</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function testSubmit() {
+            const formData = {
+                name: document.getElementById('productName').value,
+                category_id: document.getElementById('productCategory').value,
+                description: document.getElementById('productDescription').value,
+                price: document.getElementById('productPrice').value,
+                stock_quantity: document.getElementById('productStock').value,
+                image_url: document.getElementById('productImage').value,
+                materials: document.getElementById('productMaterials').value,
+                dimensions: document.getElementById('productDimensions').value,
+                weight: document.getElementById('productWeight').value,
+                craft_time: document.getElementById('productCraftTime').value
+            };
+            
+            console.log('Form data:', formData);
+            alert('Form data collected successfully! Check console for details.');
+        }
+        
+        function clearForm() {
+            document.getElementById('productForm').reset();
+            alert('Form cleared!');
+        }
+        
+        // Test form visibility on load
+        window.onload = function() {
+            console.log('Test page loaded');
+            const formGroups = document.querySelectorAll('.form-group');
+            console.log('Found', formGroups.length, 'form groups');
+            
+            formGroups.forEach((group, index) => {
+                const label = group.querySelector('label');
+                const input = group.querySelector('input, select, textarea');
+                console.log(`Form group ${index + 1}:`, {
+                    label: label ? label.textContent : 'No label',
+                    input: input ? input.tagName + ' (' + input.type + ')' : 'No input',
+                    visible: group.offsetHeight > 0
+                });
+            });
+        };
+    </script>
+</body>
+</html>

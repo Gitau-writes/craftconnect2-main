@@ -1,0 +1,13 @@
+<section class="form-container" id="register">
+    <h2>Create Your Account</h2>
+    <input type="text" id="regName" placeholder="Name" required>
+    <input type="email" id="regEmail" placeholder="Email" required>
+    <input type="password" id="regPassword" placeholder="Password" required>
+    <select id="regRole" required>
+        <option value="" disabled selected>Select Role</option>
+        <option value="artisan">Artisan</option>
+        <option value="buyer">Buyer</option>
+    </select>
+    <button type="button" class="btn btn-primary" onclick="register()">Register</button>
+    <a href="#" onclick="showView('login'); return false;">Already have an account? Login</a>
+</section>

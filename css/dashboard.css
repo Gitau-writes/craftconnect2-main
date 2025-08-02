@@ -1,0 +1,67 @@
+/* Dashboard-specific styles extracted for clarity */
+
+.homepage {
+    min-height: 100vh;
+    background-color: #f5f0e1;
+}
+
+.homepage-header {
+    background-color: #4a3c31;
+    color: #fff;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+#navTabs {
+    background-color: #fff;
+    border-bottom: 1px solid #ddd;
+    padding: 0 2rem;
+    display: flex;
+    gap: 0;
+    position: sticky;
+    top: 70px;
+    z-index: 99;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.nav-tab {
+    padding: 1rem 1.5rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s;
+    color: #4a3c31;
+    font-weight: 500;
+}
+
+.nav-tab.active { border-bottom-color: #a68a64; }
+
+.main-content { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+
+.card {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+
+}
+
+/* Disable hover elevation on cards */
+.card:hover {
+    transform: none !important;
+    box-shadow: 0 4px 8px rgba(176, 132, 132, 0.1) !important;
+}
+
+/* Fallback placeholder image */
+.no-image-placeholder {
+    width: 100%;
+    height: 200px;
+    border-radius: 8px;
+    background: url('../images/placeholder.jpeg') center / cover no-repeat;
+}
+
+.products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
